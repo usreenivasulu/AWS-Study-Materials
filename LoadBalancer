@@ -1,0 +1,224 @@
+What is Load Balancing?
+   Load Balancing is the process of distributing incoming traffic evenly across multiple servers (e.g., EC2 instances) to ensure:
+    * High availability
+    * Fault tolerance
+    * Better performance
+    * Scalability
+In AWS, this is done using the Elastic Load Balancer (ELB) service.
+
+Analogy:
+  Imagine a call center with three agents (EC2 instances) and one receptionist (Load Balancer).
+  The receptionist sends each incoming call to the least busy agent — so no single agent gets overwhelmed.
+How It Works?
+  - Users send requests (e.g., website hits, API calls).
+  - The Elastic Load Balancer receives the requests.
+  - It distributes traffic to multiple healthy EC2 instances behind it.
+  - If one instance becomes unhealthy, ELB automatically stops routing traffic to it.
+Key Benefits
+  ✅ Improved Availability – if one instance fails, others serve traffic.
+  ✅ Better Performance – prevents any one instance from overloading.
+  ✅ Seamless Scaling – works perfectly with Auto Scaling Groups (ASG).
+  ✅ Health Checks – continuously monitor target instances’ health.
+
+Types of AWS Load Balancers
+_____________________________________________________________________________________________________
+| Type                                | Layer   | Use Case                                           |
+|-------------------------------------|---------|----------------------------------------------------|
+|   Application Load Balancer (ALB)   | Layer 7 | Web apps, microservices, HTTP/HTTPS routing        |
+|   Network Load Balancer (NLB)       | Layer 4 | High-performance TCP/UDP apps, low latency         |
+|   Gateway Load Balancer (GWLB)      | Layer 3 | Network appliances (firewalls, IDS/IPS)            |
+|   Classic Load Balancer (CLB)       | Legacy  | Older EC2 environments(deprecated for new designs) |
+|____________________________________________________________________________________________________|
+
+Elastic Load Balancing (ELB) works closely with:
+  > Auto Scaling Groups → handle changing load automatically
+  > Multi-AZ deployments → provide high availability
+  > Route 53 → global DNS-level routing
+Why Use a Load Balancer (ELB)?
+  A Load Balancer improves availability, security, and scalability by intelligently routing traffic across multiple EC2 instances or targets.
+    1. Distribute Workload Evenly  
+      Spread load across multiple downstream instances.  
+      Prevents overloading one server and ensures better response time.  
+      Example: 4 EC2 instances behind one ALB handle 4x more requests efficiently.  
+    
+    2. Single Point of Access (DNS Entry)  
+      The ELB provides a single DNS name (e.g., myapp-123.elb.amazonaws.com).  
+      Users always connect through this endpoint, regardless of backend instance changes.  
+      Simplifies management and failover.  
+    
+    3. High Availability  
+      Multi-AZ Load Balancers ensure uptime even if one AZ fails.  
+      Traffic automatically shifts to healthy targets in another AZ.  
+    
+    4. Fault Tolerance via Health Checks  
+      Performs regular health checks on downstream EC2 instances.  
+      Automatically removes unhealthy targets until they recover.  
+    
+    5. Security and HTTPS Offloading  
+      SSL/TLS termination at the Load Balancer level (HTTPS support).  
+      Frees backend servers from the CPU-intensive SSL decryption workload.  
+      Easier certificate management (ACM integration).  
+    
+    6. Session Stickiness  
+      Can enforce stickiness with cookies, routing a user’s requests to the same backend instance.  
+      Useful for stateful applications (for example, shopping carts or user sessions).
+
+    7. Traffic Segregation  
+      Can separate public versus private traffic.  
+      Example: Public ALB for web users, internal NLB for backend microservice calls.
+
+### AWS Exam Tip
+- **ELBs are managed services** — you don’t patch, scale, or monitor them manually.  
+- **Use ALB** for HTTP/HTTPS traffic with routing rules (path-based or host-based).  
+- **Use NLB** for high-performance TCP/UDP workloads.  
+- **Use Multi-AZ ELB + Auto Scaling Group** for a fully high-availability architecture.
+
+Why Use an Elastic Load Balancer (ELB)?
+ AWS Elastic Load Balancer (ELB) is preferred over manually deploying your own load balancer.
+  1. It’s a Managed Load Balancer  
+    ELB is a fully managed service — AWS handles:  
+    - Scaling  
+    - High availability  
+    - Patching and upgrades  
+    - Fault tolerance  
+    You only configure basic parameters such as listeners, target groups, and rules.  
+    You focus on your application, not the infrastructure.  
+  
+  2. AWS Reliability and Automation  
+    AWS guarantees that ELB will always be working, scalable, and highly available.  
+    It automatically handles:  
+    - Failover  
+    - Fault detection  
+    - Maintenance behind the scenes  
+    No need to manually configure HAProxy, Nginx, or keep servers patched.  
+  
+  3. Simplicity and Low Maintenance  
+    AWS provides just the essential configuration options without unnecessary complexity.  
+    Everything is integrated with the AWS ecosystem, which simplifies DevOps workflows.  
+  
+  4. Cost Efficiency  
+    It might seem cheaper to set up your own load balancer, but in reality maintaining, scaling, and securing it costs far more effort and time.  
+    With ELB, you pay per use and AWS takes care of the heavy lifting.  
+  
+  5. Deep Integration with AWS Services  
+    ELB tightly integrates with other AWS offerings, making it a core part of scalable AWS architectures.
+    Common Integrations:
+    Service                          Purpose
+    ---------------------------------------------------------------
+    EC2                              Targets (instances) behind the ELB
+    Auto Scaling Groups              Dynamically add or remove EC2 instances
+    Amazon ECS / EKS                 Load balance containers
+    AWS Certificate Manager (ACM)    Manage SSL/TLS certificates
+    Amazon CloudWatch                Monitoring and metrics
+    AWS WAF (Web Application Firewall) Protect against attacks
+    Amazon Route 53                  DNS-based routing
+    AWS Global Accelerator           Global low-latency routing
+
+
+Health Checks in Elastic Load Balancers (ELB)
+
+  1. Purpose  
+    Health checks are crucial for load balancers.  
+    They allow the ELB to determine which EC2 instances are healthy and can serve traffic.  
+    If an instance fails a health check, the load balancer automatically stops sending traffic to it.  
+    This ensures your application remains available, even if some instances fail.  
+  
+  2. How It Works  
+    The Elastic Load Balancer (ELB) periodically sends requests to each target instance.  
+    It checks the response code — if it’s valid (for example, HTTP 200), the instance is healthy.  
+    If several consecutive health checks fail, the instance is marked unhealthy and removed from rotation.  
+  
+  3. Typical Health Check Configuration  
+  
+    | Parameter            | Example          | Description                                       |
+    |----------------------|------------------|---------------------------------------------------|
+    | Protocol             | HTTP / HTTPS / TCP | Defines how the ELB checks the target             |
+    | Port                 | 4567             | Port on which the app listens                     |
+    | Path / Endpoint      | /health          | URL path used for health verification             |
+    | Healthy threshold    | 3                | Number of consecutive successes before marking healthy |
+    | Unhealthy threshold  | 2                | Number of consecutive failures before marking unhealthy |
+    | Interval             | 30s              | Frequency of checks                               |
+    | Timeout              | 5s               | How long ELB waits for a response                 |
+    
+  4. Example  
+      In this example:  
+      ELB performs HTTP health checks on:  
+      Port: 4567  
+      Endpoint: /health  
+      If the instance responds successfully, ELB routes traffic to it.  
+      If not, ELB stops sending requests to that EC2 instance.  
+  
+  5. Benefits  
+    - Automatic fault isolation – unhealthy instances are removed automatically.  
+    - Improved reliability – ensures users only reach healthy servers.  
+    - Dynamic scaling – works seamlessly with Auto Scaling Groups (ASG) to replace failed instances.  
+    - Multi-AZ resilience – ELB checks targets across Availability Zones for better availability.  
+
+AWS Exam Tip  
+  Always associate a custom health check path (such as /health or /status) with your load balancer.  
+  ELB integrates with Auto Scaling Groups to terminate and replace unhealthy instances automatically.  
+  In Target Groups, you can define different health check configurations per target type (EC2, ECS, Lambda, etc.).
+
+##Types of Load Balancers on AWS
+
+  AWS offers four kinds of managed load balancers, each designed for different network layers and use cases.
+  
+    1. Classic Load Balancer (CLB) – 2009, Old Generation
+      Layer: L4 (TCP), L7 (HTTP/HTTPS)
+      Purpose: Basic load balancing across multiple EC2 instances.
+      Supports EC2-Classic network (deprecated).
+      Limitations: Few features, no advanced routing, no WebSockets.
+      Legacy – use ALB or NLB instead for new architectures.
+    
+    2. Application Load Balancer (ALB) – 2016, New Generation
+      Layer: L7 (Application Layer)
+      Supports:
+      - HTTP / HTTPS / WebSocket
+      - Advanced path-based and host-based routing
+      - Microservices and container-based apps (ECS/EKS target groups)
+      Key Features:
+      - Content-based routing (for example, /api → one target, /images → another)
+      - Redirects, fixed responses, authentication, and SSL termination
+      - Native support for HTTP/2, WebSockets, and AWS WAF
+      Best for web applications and microservices.
+    
+    3. Network Load Balancer (NLB) – 2017, New Generation
+      Layer: L4 (Transport Layer)
+      Supports:
+      - TCP, TLS (secure TCP), UDP
+      Key Features:
+      - Extremely low latency (sub-millisecond)
+      - Handles millions of requests per second
+      - Preserves client IP
+      - Supports static IPs and elastic IP addresses
+      Best for high-performance, real-time applications (IoT, gaming, financial systems).
+    
+    4. Gateway Load Balancer (GWLB) – 2020
+      Layer: L3 (Network Layer)
+      Operates at the IP Protocol level
+      Integrates with third-party virtual appliances such as:
+      - Firewalls
+      - Intrusion detection and prevention systems (IDS/IPS)
+      - Deep packet inspection (DPI)
+      Provides transparent insertion and scaling of network appliances.
+      Best for security and network analytics use cases.
+    
+    Summary Comparison
+    
+    | Load Balancer | Layer | Protocols Supported | Key Use Case | Introduced |
+    |----------------|--------|--------------------|---------------|-------------|
+    | CLB | L4 / L7 | HTTP, HTTPS, TCP | Legacy workloads | 2009 |
+    | ALB | L7 | HTTP, HTTPS, WebSocket | Web apps, microservices | 2016 |
+    | NLB | L4 | TCP, TLS, UDP | High-performance apps | 2017 |
+    | GWLB | L3 | IP | Security appliances | 2020 |
+    
+    Recommendation
+    Use newer generation load balancers (ALB, NLB, GWLB) for modern architectures — they provide better performance, flexibility, and integration with AWS services.
+  
+  **AWS Exam Tip**
+    ALB → Application Layer (L7) → Path or host routing.
+    NLB → Network Layer (L4) → Millions of requests per second.
+    GWLB → Network Layer (L3) → Security appliances.
+    CLB → Legacy, avoid for new workloads.
+
+
